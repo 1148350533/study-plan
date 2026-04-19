@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>考研管综 · 学习计划</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', 'Inter', 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #f0f7fc;
+            padding: 16px 12px;
+            min-height: 100vh;
+        }
+        .app-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 36px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border: 1px solid #e2edf2;
+        }
+        .user-bar {
+            background: #1e3a5f;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .user-tabs {
+            display: flex;
+            gap: 8px;
+            background: #0f2b44;
+            border-radius: 40px;
+            padding: 4px;
+        }
+        .user-tab {
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            color: #cbdbe6;
+        }
+        .user-tab.active {
+            background: #ffb347;
+            color: #1e3a5f;
+        }
+        .reminder-badge {
+            background: #ff9800;
+            border-radius: 30px;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .main-content {
+            padding: 20px 18px;
+        }
+        .date-header {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1e4663;
+            margin-bottom: 6px;
+        }
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 0.75rem;
+            color: #5e7e9e;
+        }
+        .no-plan-tip {
+            background: #fef7e0;
+            border-radius: 24px;
+            padding: 24px;
+            text-align: center;
+            color: #b45f06;
+            margin-bottom: 20px;
+        }
+        /* 任务卡片按学科分色 */
+        .task-card {
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 14px;
+            border: 1px solid #e2edf2;
+            transition: 0.1s;
+        }
+        .task-card.math { background: #e8f0fe; border-left: 6px solid #2a6f97; }
+        .task-card.logic { background: #e6f4ea; border-left: 6px solid #2e7d64; }
+        .task-card.writing { background: #fff3e0; border-left: 6px solid #e67e22; }
+        .task-card.english { background: #f3e5f5; border-left: 6px solid #8e44ad; }
+        .task-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .task-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1f3b4c;
+        }
+        .task-subject {
+            background: rgba(0,0,0,0.08);
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            color: #2b6c8f;
+        }
+        .task-desc {
+            font-size: 0.8rem;
+            color: #4a6e8a;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        /* 用户A专用控件 */
+        .study-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .study-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .study-btn {
+            background: #eef3fa;
+            border: 1px solid #c9deef;
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            color: #1e4663;
+        }
+        .duration-display {
+            font-size: 0.7rem;
+            background: #eef2f5;
+            padding: 4px 12px;
+            border-radius: 40px;
+            color: #1e4663;
+        }
+        .task-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .complete-btn {
+            background: none;
+            border: 1px solid #bdd4e2;
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            color: #3f6b8c;
+        }
+        .complete-btn.done {
+            background: #1e8f5e;
+            border-color: #1e8f5e;
+            color: white;
+        }
+        .complete-time {
+            font-size: 0.65rem;
+            color: #8ba5c0;
+        }
+        .timeline {
+            margin-top: 12px;
+            font-size: 0.7rem;
+            color: #5e7e9e;
+            border-top: 1px dashed #e2edf2;
+            padding-top: 10px;
+        }
+        .timeline-item {
+            margin-bottom: 4px;
+        }
+        /* 用户B简洁样式 */
+        .b-status {
+            font-size: 0.7rem;
+            font-weight: 500;
+            padding: 2px 10px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        .b-status-learning { background: #d4e6f1; color: #1e4663; }
+        .b-status-pause { background: #ffe1de; color: #bc4e3c; }
+        .b-status-none { background: #eef2f5; color: #8ba5c0; }
+        .b-completed { color: #1e8f5e; }
+        .b-uncompleted { color: #bc4e3c; }
+        /* 用户B独立计划板块卡片 */
+        .plan-block {
+            background: #f9fdfe;
+            border-radius: 24px;
+            padding: 16px;
+            margin-top: 20px;
+            border: 1px solid #e2edf2;
+        }
+        .plan-block-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1e4663;
+            border-left: 4px solid #ffb347;
+            padding-left: 12px;
+            margin-bottom: 12px;
+        }
+        .task-list-b {
+            list-style: none;
+        }
+        .task-item-b {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2edf2;
+            flex-wrap: wrap;
+        }
+        .task-check {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #1e8f5e;
+        }
+        .task-content-b {
+            flex: 1;
+            font-size: 0.85rem;
+            color: #2c3e50;
+        }
+        .task-type-badge {
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 30px;
+            background: #eef2fa;
+        }
+        .task-priority-badge {
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 30px;
+            background: #fef3e0;
+        }
+        .task-delete {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #b9c8e0;
+        }
+        .add-bar {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .add-bar input {
+            flex: 2;
+            min-width: 120px;
+            padding: 8px 12px;
+            border-radius: 40px;
+            border: 1px solid #c9deef;
+            font-size: 0.8rem;
+        }
+        .add-bar select {
+            padding: 8px 12px;
+            border-radius: 40px;
+            border: 1px solid #c9deef;
+            background: white;
+            font-size: 0.8rem;
+        }
+        .add-bar button {
+            padding: 6px 14px;
+        }
+        /* 其他 */
+        .preview-btn {
+            background: #eef3fa;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 600;
+            margin: 16px 0 12px;
+            cursor: pointer;
+            color: #1e4663;
+        }
+        .reminder-block {
+            background: #fef7e0;
+            border-radius: 24px;
+            padding: 16px;
+            margin: 16px 0 12px;
+            border-left: 6px solid #f1c40f;
+        }
+        .reminder-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #b45f06;
+        }
+        .reminder-list {
+            list-style: none;
+            font-size: 0.75rem;
+            color: #7e5a2a;
+        }
+        .reminder-list li {
+            margin-bottom: 6px;
+            padding-left: 16px;
+            position: relative;
+        }
+        .reminder-list li::before {
+            content: "●";
+            position: absolute;
+            left: 0;
+            color: #f39c12;
+        }
+        .feedback-area {
+            background: #f6fafd;
+            border-radius: 24px;
+            padding: 16px;
+            margin-top: 10px;
+            border: 1px dashed #bdd4e2;
+        }
+        .upload-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .upload-btn {
+            background: #eef2fa;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+        .image-preview {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .preview-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #eef2f5;
+        }
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .delete-img {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border-radius: 30px;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-container {
+            background: white;
+            width: 85%;
+            max-width: 400px;
+            border-radius: 36px;
+            padding: 20px;
+            text-align: center;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        .btn-close {
+            margin-top: 16px;
+            background: #eef2fa;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        @media (max-width: 500px) {
+            .task-title { flex-direction: column; align-items: flex-start; }
+            .user-bar { flex-direction: column; align-items: stretch; }
+            .user-tabs { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <div class="user-bar">
+        <div style="font-weight: bold;">📚 学习计划</div>
+        <div class="user-tabs" id="userTabs">
+            <div class="user-tab active" data-user="A">👤 学习搭子A</div>
+            <div class="user-tab" data-user="B">👁️ 监督员B</div>
+        </div>
+        <div id="reminderBadge" class="reminder-badge" style="display: none;">🔔 新提醒</div>
+    </div>
+    <div class="main-content" id="mainContent"></div>
+</div>
+
+<!-- 明日计划预览模态框 -->
+<div id="tomorrowModal" class="modal-overlay">
+    <div class="modal-container">
+        <h3>📅 明日计划预览</h3>
+        <div id="tomorrowTasksList" style="margin: 16px 0; text-align: left;"></div>
+        <button class="btn-close" onclick="closeTomorrowModal()">关闭</button>
+    </div>
+</div>
+
+<script>
+    // ==================== 任务库 ====================
+    const mathChapters = [
+        { name: "算术·实数（有理数与无理数）", videoId: "BV1HNc6zPEg9?p=2", desc: "考点1：有理数与无理数" },
+        { name: "算术·实数（整除与余数）", videoId: "BV1HNc6zPEg9?p=3", desc: "考点2：整除与余数" },
+        { name: "算术·实数（约数与倍数）", videoId: "BV1HNc6zPEg9?p=4", desc: "考点3：约数与倍数" },
+        { name: "算术·实数（奇数与偶数）", videoId: "BV1HNc6zPEg9?p=5", desc: "考点4：奇数与偶数" },
+        { name: "算术·实数（质数与合数）", videoId: "BV1HNc6zPEg9?p=6", desc: "考点5：质数与合数" },
+        { name: "算术·比例（定义与关系）", videoId: "BV1HNc6zPEg9?p=7", desc: "考点6：比例的定义与关系" },
+        { name: "算术·比例（运算与定理）", videoId: "BV1HNc6zPEg9?p=8", desc: "考点7：比例运算与定理" },
+        { name: "算术·绝对值（定义）", videoId: "BV1HNc6zPEg9?p=9", desc: "考点8：绝对值的定义" },
+        { name: "算术·绝对值（性质）", videoId: "BV1HNc6zPEg9?p=10", desc: "考点9：绝对值的性质" },
+        { name: "算术·绝对值（和差模型）", videoId: "BV1HNc6zPEg9?p=11", desc: "考点10：绝对值和差模型" },
+        { name: "数据描述（数据计算）", videoId: "BV1HNc6zPEg9?p=12", desc: "考点11：数据描述-数据计算" },
+        { name: "数据描述（图表）", videoId: "BV1HNc6zPEg9?p=13", desc: "考点12：数据描述-图表" },
+        { name: "代数式·整式（核心公式）", videoId: "BV1HNc6zPEg9?p=14", desc: "第二章考点1：整式核心公式" },
+        { name: "代数式·分式（核心公式）", videoId: "BV1HNc6zPEg9?p=15", desc: "第二章考点2：分式核心公式" },
+        { name: "代数式·展开求系数", videoId: "BV1HNc6zPEg9?p=16", desc: "第二章考点3：展开求系数" },
+        { name: "代数式·因余式定理", videoId: "BV1HNc6zPEg9?p=17", desc: "第二章考点4：因余式定理" },
+        { name: "因式分解", videoId: "BV1HNc6zPEg9?p=18", desc: "第二章考点5：因式分解" },
+        { name: "集合·定义及性质", videoId: "BV1HNc6zPEg9?p=19", desc: "第二章考点6：集合的定义及性质" },
+        { name: "集合·之间的关系", videoId: "BV1HNc6zPEg9?p=20", desc: "第二章考点7：集合之间的关系" },
+        { name: "集合·之间的运算", videoId: "BV1HNc6zPEg9?p=21", desc: "第二章考点8：集合之间的运算" },
+        { name: "函数·定义及性质", videoId: "BV1HNc6zPEg9?p=22", desc: "第二章考点9：函数的定义及性质" },
+        { name: "一次函数与反比例", videoId: "BV1HNc6zPEg9?p=23", desc: "第二章考点10：一次函数与反比例函数" },
+        { name: "一元二次函数", videoId: "BV1HNc6zPEg9?p=24", desc: "第二章考点11：一元二次函数" },
+        { name: "幂函数", videoId: "BV1HNc6zPEg9?p=25", desc: "第二章考点12：幂函数" },
+        { name: "指对函数", videoId: "BV1HNc6zPEg9?p=26", desc: "第二章考点13：指对函数" },
+        { name: "对勾函数与双撇函数", videoId: "BV1HNc6zPEg9?p=27", desc: "第二章考点14：对勾函数与双撇函数" },
+        { name: "方程与不等式·概述", videoId: "BV1HNc6zPEg9?p=28", desc: "第三章概述" },
+        { name: "一次方程(组)与不等式(组)", videoId: "BV1HNc6zPEg9?p=29", desc: "第三章考点1" },
+        { name: "二次方程与不等式", videoId: "BV1HNc6zPEg9?p=30", desc: "第三章考点2" },
+        { name: "高次方程与不等式", videoId: "BV1HNc6zPEg9?p=31", desc: "第三章考点3" },
+        { name: "分式方程与不等式", videoId: "BV1HNc6zPEg9?p=32", desc: "第三章考点4" },
+        { name: "根式方程与不等式", videoId: "BV1HNc6zPEg9?p=33", desc: "第三章考点5" },
+        { name: "绝对值方程与不等式", videoId: "BV1HNc6zPEg9?p=34", desc: "第三章考点6" },
+        { name: "均值不等式", videoId: "BV1HNc6zPEg9?p=35", desc: "第三章考点7" },
+        { name: "恒成立不等式", videoId: "BV1HNc6zPEg9?p=36", desc: "第三章考点8" },
+        { name: "三角不等式", videoId: "BV1HNc6zPEg9?p=37", desc: "第三章考点9" },
+        { name: "其他不等式", videoId: "BV1HNc6zPEg9?p=38", desc: "第三章考点10" },
+        { name: "数列·定义与类", videoId: "BV1HNc6zPEg9?p=39", desc: "第四章考点1" },
+        { name: "数列·基本公式", videoId: "BV1HNc6zPEg9?p=40", desc: "第四章考点2" },
+        { name: "等差数列·定义与基本公式", videoId: "BV1HNc6zPEg9?p=41", desc: "第四章考点3" },
+        { name: "等差数列·性质", videoId: "BV1HNc6zPEg9?p=42", desc: "第四章考点4" },
+        { name: "等比数列·定义与基本公式", videoId: "BV1HNc6zPEg9?p=43", desc: "第四章考点5" },
+        { name: "等比数列·性质", videoId: "BV1HNc6zPEg9?p=44", desc: "第四章考点6" },
+        { name: "递推·类等差数列与类等比", videoId: "BV1HNc6zPEg9?p=45", desc: "第四章考点7" },
+        { name: "递推·构造等差数列与等比", videoId: "BV1HNc6zPEg9?p=46", desc: "第四章考点8" },
+        { name: "递推·列举找规律", videoId: "BV1HNc6zPEg9?p=47", desc: "第四章考点9" },
+        { name: "应用题·基础应用题", videoId: "BV1HNc6zPEg9?p=49", desc: "第五章考点1" },
+        { name: "真题套卷模拟", videoId: "", desc: "限时完成一套数学真题，查漏补缺" }
+    ];
+    const logicChapters = [
+        { name: "逻辑备考指南", videoId: "BV12vQZBKEPL?p=1", desc: "逻辑科目备考指导" },
+        { name: "联言命题(且)", videoId: "BV12vQZBKEPL?p=2", desc: "考点01" },
+        { name: "相容选言命题(或)", videoId: "BV12vQZBKEPL?p=3", desc: "考点02" },
+        { name: "不相容选言命题(要么)", videoId: "BV12vQZBKEPL?p=4", desc: "考点03" },
+        { name: "假言命题", videoId: "BV12vQZBKEPL?p=5", desc: "考点04" },
+        { name: "性质命题", videoId: "BV12vQZBKEPL?p=6", desc: "考点05" },
+        { name: "模态命题", videoId: "BV12vQZBKEPL?p=7", desc: "考点06" },
+        { name: "关系命题", videoId: "BV12vQZBKEPL?p=8", desc: "考点07" },
+        { name: "形式逻辑·选项代入", videoId: "BV12vQZBKEPL?p=9", desc: "题型01-01技" },
+        { name: "形式逻辑·复合结构", videoId: "BV12vQZBKEPL?p=10", desc: "题型01-02技" },
+        { name: "形式逻辑·条件联立", videoId: "BV12vQZBKEPL?p=11", desc: "题型01-03技" },
+        { name: "形式逻辑·确定代入", videoId: "BV12vQZBKEPL?p=12", desc: "题型01-04技" },
+        { name: "二难推理", videoId: "BV12vQZBKEPL?p=13", desc: "题型01-05技" },
+        { name: "综合推理·选项代入补前提", videoId: "BV12vQZBKEPL?p=14", desc: "题型02-06技" },
+        { name: "综合推理·逆向思考", videoId: "BV12vQZBKEPL?p=15", desc: "题型02-07技" },
+        { name: "概念·定义", videoId: "BV12vQZBKEPL?p=16", desc: "考点08" },
+        { name: "综合推理·选项代入", videoId: "BV12vQZBKEPL?p=17", desc: "题型05-13技" },
+        { name: "综合推理·匹配排序", videoId: "BV12vQZBKEPL?p=18", desc: "题型11-23技~30技" }
+    ];
+    const writingPool = [
+        { name: "论证有效性分析·真题精析", desc: "分析2019-2022年真题，找漏洞并写分析段落" },
+        { name: "论说文·审题立意训练", desc: "历年真题立意训练，列提纲" },
+        { name: "论说文·框架搭建", desc: "总-分-总结构，写300字段落" },
+        { name: "素材积累·商业案例", desc: "收集3个企业案例，用自己的话复述" },
+        { name: "素材积累·社会热点", desc: "总结本周热点事件，用于论说文素材" },
+        { name: "写作·语言优化", desc: "修改自己之前写的文章，提升表达" }
+    ];
+    const englishTasks = [
+        { name: "考研英语词汇", desc: "核心词汇50个，搭配记忆曲线复习" },
+        { name: "阅读理解精析", desc: "精读一篇真题阅读，分析长难句" },
+        { name: "长难句翻译", desc: "每日3句翻译练习" }
+    ];
+    
+    // 计划起始日期：2026年4月20日
+    const PLAN_START_DATE = new Date(2026, 3, 20);
+    // 生成30天计划
+    let daysPlan = [];
+    for (let i = 0; i < 30; i++) {
+        const currentDate = new Date(PLAN_START_DATE);
+        currentDate.setDate(PLAN_START_DATE.getDate() + i);
+        const dateStr = `${currentDate.getMonth()+1}月${currentDate.getDate()}日`;
+        const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+        const weekday = weekdays[currentDate.getDay()];
+        let tasks = [];
+        const mathIdx = i % mathChapters.length;
+        tasks.push({ ...mathChapters[mathIdx], subject: "数学", id: `m${i}` });
+        const logicIdx = i % logicChapters.length;
+        tasks.push({ ...logicChapters[logicIdx], subject: "逻辑", id: `l${i}` });
+        const writingIdx = (i * 7) % writingPool.length;
+        tasks.push({ ...writingPool[writingIdx], subject: "写作", id: `w${i}` });
+        const dayOfWeek = currentDate.getDay();
+        if (dayOfWeek === 2 || dayOfWeek === 5) {
+            const engIdx = i % englishTasks.length;
+            tasks.push({ ...englishTasks[engIdx], subject: "英语", id: `e${i}` });
+        }
+        daysPlan.push({ date: dateStr, weekday: weekday, fullDate: currentDate, tasks: tasks });
+    }
+    
+    // 获取当前实际日期对应的计划索引（若在4月20日之前返回 -1）
+    function getPlanIndexForToday() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const start = new Date(PLAN_START_DATE);
+        start.setHours(0, 0, 0, 0);
+        if (today < start) return -1;
+        const diffDays = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+        if (diffDays >= daysPlan.length) return daysPlan.length - 1;
+        return diffDays;
+    }
+    
+    function getDisplayDate() {
+        const now = new Date();
+        const month = now.getMonth() + 1;
+        const day = now.getDate();
+        const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+        const weekday = weekdays[now.getDay()];
+        return `${month}月${day}日 ${weekday}`;
+    }
+    
+    // ==================== 双用户状态存储 ====================
+    let currentUser = "A";
+    let usersProgress = { A: {}, B: {} };
+    let bPlans = { daily: [], tomorrow: [], weekly: [], monthly: [] };
+    
+    function loadProgress() {
+        const saved = localStorage.getItem("study_plan_progress_v10");
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                if (data.A) usersProgress.A = data.A;
+                if (data.B) usersProgress.B = data.B;
+                if (data.bPlans) bPlans = data.bPlans;
+            } catch(e) {}
+        }
+        // 初始化计划任务状态（仅对已生成的计划）
+        for (let d = 0; d < daysPlan.length; d++) {
+            for (let t of daysPlan[d].tasks) {
+                const key = `${d}_${t.id}`;
+                if (!usersProgress.A[key]) usersProgress.A[key] = { completed: false, completeTime: null, studyState: { status: "未开始", totalSeconds: 0, timeline: [] } };
+                if (!usersProgress.B[key]) usersProgress.B[key] = { completed: false, completeTime: null, studyState: { status: "未开始", totalSeconds: 0, timeline: [] } };
+            }
+        }
+        if (!bPlans.daily) bPlans.daily = [];
+        if (!bPlans.tomorrow) bPlans.tomorrow = [];
+        if (!bPlans.weekly) bPlans.weekly = [];
+        if (!bPlans.monthly) bPlans.monthly = [];
+        saveProgress();
+    }
+    function saveProgress() {
+        localStorage.setItem("study_plan_progress_v10", JSON.stringify({
+            A: usersProgress.A,
+            B: usersProgress.B,
+            bPlans: bPlans
+        }));
+    }
+    function getTaskData(dayIdx, taskId, user = currentUser) {
+        return usersProgress[user][`${dayIdx}_${taskId}`] || { completed: false, completeTime: null, studyState: { status: "未开始", totalSeconds: 0, timeline: [] } };
+    }
+    function updateTaskData(dayIdx, taskId, updates, user = currentUser) {
+        const key = `${dayIdx}_${taskId}`;
+        if (!usersProgress[user][key]) usersProgress[user][key] = { completed: false, completeTime: null, studyState: { status: "未开始", totalSeconds: 0, timeline: [] } };
+        Object.assign(usersProgress[user][key], updates);
+        if (user === "A") {
+            const bKey = `${dayIdx}_${taskId}`;
+            if (!usersProgress.B[bKey]) usersProgress.B[bKey] = { completed: false, completeTime: null, studyState: { status: "未开始", totalSeconds: 0, timeline: [] } };
+            usersProgress.B[bKey].completed = usersProgress.A[key].completed;
+            usersProgress.B[bKey].completeTime = usersProgress.A[key].completeTime;
+            usersProgress.B[bKey].studyState.status = usersProgress.A[key].studyState.status;
+            usersProgress.B[bKey].studyState.totalSeconds = usersProgress.A[key].studyState.totalSeconds;
+            usersProgress.B[bKey].studyState.timeline = [...usersProgress.A[key].studyState.timeline];
+        }
+        saveProgress();
+        if (user === "A" && updates.completed === true && !getTaskData(dayIdx, taskId, "A").completed) {
+            const badge = document.getElementById('reminderBadge');
+            badge.style.display = 'inline-block';
+            setTimeout(() => badge.style.display = 'none', 5000);
+            alert(`学习搭子A 完成了任务: ${daysPlan[dayIdx].tasks.find(t => t.id === taskId)?.name || ""}`);
+        }
+        renderCurrentDay();
+    }
+    
+    // 用户A计时逻辑
+    function startStudy(dayIdx, taskId) {
+        if (currentUser !== "A") return;
+        const data = getTaskData(dayIdx, taskId, "A");
+        if (data.studyState.status === "学习中") return;
+        const now = Date.now();
+        let newState = { status: "学习中", totalSeconds: data.studyState.totalSeconds, timeline: [...data.studyState.timeline] };
+        if (data.studyState.status === "未开始") {
+            newState.timeline.push({ action: "开始学习", time: now });
+        }
+        updateTaskData(dayIdx, taskId, { studyState: newState });
+    }
+    function pauseStudy(dayIdx, taskId) {
+        if (currentUser !== "A") return;
+        const data = getTaskData(dayIdx, taskId, "A");
+        if (data.studyState.status !== "学习中") return;
+        const now = Date.now();
+        const lastStart = data.studyState.timeline.filter(e => e.action === "开始学习").pop()?.time;
+        if (lastStart) {
+            const elapsed = (now - lastStart) / 1000;
+            const newTotal = (data.studyState.totalSeconds || 0) + elapsed;
+            const newState = { status: "暂停中", totalSeconds: newTotal, timeline: [...data.studyState.timeline] };
+            updateTaskData(dayIdx, taskId, { studyState: newState });
+        } else {
+            updateTaskData(dayIdx, taskId, { studyState: { status: "暂停中", totalSeconds: data.studyState.totalSeconds, timeline: [...data.studyState.timeline] } });
+        }
+    }
+    function endStudy(dayIdx, taskId) {
+        if (currentUser !== "A") return;
+        const data = getTaskData(dayIdx, taskId, "A");
+        const now = Date.now();
+        let newTotal = data.studyState.totalSeconds || 0;
+        let timeline = [...data.studyState.timeline];
+        if (data.studyState.status === "学习中") {
+            const lastStart = timeline.filter(e => e.action === "开始学习").pop()?.time;
+            if (lastStart) newTotal += (now - lastStart) / 1000;
+            timeline.push({ action: "结束学习", time: now });
+        } else if (data.studyState.status === "暂停中") {
+            timeline.push({ action: "结束学习", time: now });
+        }
+        updateTaskData(dayIdx, taskId, { studyState: { status: "已结束", totalSeconds: newTotal, timeline: timeline } });
+    }
+    function completeTask(dayIdx, taskId) {
+        if (currentUser !== "A") return;
+        const data = getTaskData(dayIdx, taskId, "A");
+        const now = new Date();
+        const timeStr = `${now.getMonth()+1}月${now.getDate()}日 ${now.getHours()}:${now.getMinutes().toString().padStart(2,'0')}`;
+        updateTaskData(dayIdx, taskId, { completed: !data.completed, completeTime: !data.completed ? timeStr : null });
+    }
+    
+    function formatDuration(seconds) {
+        if (!seconds) return "0分钟";
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        if (mins === 0) return `${secs}秒`;
+        return `${mins}分钟${secs > 0 ? `${secs}秒` : ""}`;
+    }
+    
+    // 图片上传与扫描件
+    let uploadedImages = [];
+    function handleImageUpload(e) {
+        const files = Array.from(e.target.files);
+        for (let file of files) {
+            if (!file.type.startsWith('image/')) continue;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const original = ev.target.result;
+                const canvas = document.createElement('canvas');
+                const img = new Image();
+                img.onload = () => {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const data = imageData.data;
+                    for (let i = 0; i < data.length; i += 4) {
+                        let gray = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+                        let newVal = gray * 1.3 + 20;
+                        newVal = Math.min(255, Math.max(0, newVal));
+                        data[i] = data[i+1] = data[i+2] = newVal;
+                    }
+                    ctx.putImageData(imageData, 0, 0);
+                    const scanned = canvas.toDataURL('image/jpeg', 0.9);
+                    uploadedImages.push({ original, scanned, id: Date.now() + Math.random() });
+                    saveImagesToLocal();
+                    renderCurrentDay();
+                };
+                img.src = original;
+            };
+            reader.readAsDataURL(file);
+        }
+        e.target.value = '';
+    }
+    function applyScanEffect() {
+        if (uploadedImages.length === 0) return alert("请先上传图片");
+        for (let img of uploadedImages) {
+            if (!img.scanned) {
+                const canvas = document.createElement('canvas');
+                const tempImg = new Image();
+                tempImg.onload = () => {
+                    canvas.width = tempImg.width;
+                    canvas.height = tempImg.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(tempImg, 0, 0);
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const data = imageData.data;
+                    for (let i = 0; i < data.length; i += 4) {
+                        let gray = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+                        let newVal = gray * 1.4 + 25;
+                        newVal = Math.min(255, Math.max(0, newVal));
+                        data[i] = data[i+1] = data[i+2] = newVal;
+                    }
+                    ctx.putImageData(imageData, 0, 0);
+                    img.scanned = canvas.toDataURL('image/jpeg', 0.9);
+                    saveImagesToLocal();
+                    renderCurrentDay();
+                };
+                tempImg.src = img.original;
+            }
+        }
+        alert("已转为扫描件效果！");
+        renderCurrentDay();
+    }
+    function saveImagesToLocal() {
+        localStorage.setItem('study_feedback_images_v6', JSON.stringify(uploadedImages.map(i => ({ original: i.original, scanned: i.scanned, id: i.id }))));
+    }
+    function loadStoredImages() {
+        const stored = localStorage.getItem('study_feedback_images_v6');
+        if (stored) {
+            try {
+                uploadedImages = JSON.parse(stored);
+            } catch(e) {}
+        }
+    }
+    
+    const monthlyReminders = [
+        "📐 数学：重点突破应用题、几何、数据分析三大高频模块，学习代入法、排除法等技巧",
+        "📖 每周1套数学真题（2017-2026），限时65分钟，强化解题速度",
+        "🧠 逻辑：主攻论证逻辑和综合推理，掌握列表法、假设法，每天10-12道真题",
+        "✍️ 写作：每周各写1篇论证有效性分析和论说文，限时完成，对照范文修改",
+        "📚 网课安排：张伟男数学基础课（2倍速每天一节），李焕逻辑72计（常速20分钟/节）",
+        "📌 专项提升：关注条件充分性判断、论说文立意清晰度，积累企业案例和热点素材"
+    ];
+    
+    function renderCurrentDay() {
+        const container = document.getElementById('mainContent');
+        if (!container) return;
+        const planIndex = getPlanIndexForToday();
+        const displayDate = getDisplayDate();
+        const isUserA = (currentUser === "A");
+        const hasPlan = (planIndex !== -1 && planIndex < daysPlan.length);
+        
+        let header = `<div class="date-header">${displayDate} 计划</div>`;
+        let tasksHtml = '';
+        let reminderHtml = '';
+        let previewBtnHtml = '';
+        let bPlansHtml = '';
+        let feedbackHtml = '';
+        
+        if (isUserA && !hasPlan) {
+            // 4月20日之前，无计划
+            container.innerHTML = header + `<div class="no-plan-tip">📅 学习计划将从4月20日正式开始，敬请期待！</div>`;
+            return;
+        }
+        
+        if (hasPlan) {
+            const plan = daysPlan[planIndex];
+            const completedCount = plan.tasks.filter(t => getTaskData(planIndex, t.id, currentUser).completed).length;
+            header += `<div class="progress-info"><span>📌 ${plan.tasks.length}项任务</span><span>✅ 已完成: ${completedCount}/${plan.tasks.length}</span></div>`;
+            
+            for (let task of plan.tasks) {
+                const taskData = getTaskData(planIndex, task.id, currentUser);
+                const completed = taskData.completed;
+                const completeTime = taskData.completeTime;
+                const studyState = taskData.studyState;
+                const statusText = studyState.status === "学习中" ? "⏳ 学习中" : (studyState.status === "暂停中" ? "😴 摸鱼中" : (studyState.status === "已结束" ? "✅ 已学完" : "📖 未开始"));
+                const durationText = formatDuration(studyState.totalSeconds);
+                let cardClass = "task-card";
+                if (task.subject === "数学") cardClass += " math";
+                else if (task.subject === "逻辑") cardClass += " logic";
+                else if (task.subject === "写作") cardClass += " writing";
+                else if (task.subject === "英语") cardClass += " english";
+                
+                if (isUserA) {
+                    tasksHtml += `
+                        <div class="${cardClass}">
+                            <div class="task-title">
+                                <span class="task-name">📖 ${task.name}</span>
+                                <span class="task-subject">${task.subject}</span>
+                            </div>
+                            <div class="task-desc">${task.desc} ${task.videoId ? `<a href="https://www.bilibili.com/video/${task.videoId}" target="_blank" style="color:#1e4663;">▶ 观看视频</a>` : ""}</div>
+                            <div class="study-controls">
+                                <div class="study-buttons">
+                                    <button class="study-btn" onclick="startStudy(${planIndex}, '${task.id}')">▶ 开始学习</button>
+                                    <button class="study-btn" onclick="pauseStudy(${planIndex}, '${task.id}')">⏸ 暂停学习</button>
+                                    <button class="study-btn" onclick="endStudy(${planIndex}, '${task.id}')">⏹ 结束学习</button>
+                                </div>
+                                <div class="duration-display">📊 已学习: ${durationText}</div>
+                            </div>
+                            <div class="task-status">
+                                <button class="complete-btn ${completed ? 'done' : ''}" onclick="completeTask(${planIndex}, '${task.id}')">${completed ? '✓ 已完成' : '○ 标记完成'}</button>
+                                ${completeTime ? `<span class="complete-time">完成于 ${completeTime}</span>` : ""}
+                            </div>
+                            <div class="timeline">
+                                ${studyState.timeline.map(item => `<div class="timeline-item">${new Date(item.time).toLocaleTimeString()} ${item.action}</div>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    tasksHtml += `
+                        <div class="${cardClass}">
+                            <div class="task-title">
+                                <span class="task-name">📖 ${task.name}</span>
+                                <span class="task-subject">${task.subject}</span>
+                            </div>
+                            <div class="task-desc">${task.desc}</div>
+                            <div style="margin-bottom: 8px;">
+                                <span class="b-status ${studyState.status === "学习中" ? "b-status-learning" : (studyState.status === "暂停中" ? "b-status-pause" : "b-status-none")}">${statusText}</span>
+                                <span style="margin-left: 12px;">📊 学习时长: ${durationText}</span>
+                            </div>
+                            <div class="task-status">
+                                <span class="${completed ? 'b-completed' : 'b-uncompleted'}">${completed ? '✓ 已完成' : '○ 未完成'}</span>
+                                ${completeTime ? `<span class="complete-time">完成于 ${completeTime}</span>` : ""}
+                            </div>
+                            <div class="timeline">
+                                ${studyState.timeline.map(item => `<div class="timeline-item">${new Date(item.time).toLocaleTimeString()} ${item.action}</div>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            if (isUserA) {
+                reminderHtml = `<div class="reminder-block"><div class="reminder-title">📌 本月学习提醒（根据备考规划）</div><ul class="reminder-list">${monthlyReminders.map(r => `<li>${r}</li>`).join('')}</ul></div>`;
+                previewBtnHtml = `<button class="preview-btn" id="previewTomorrowBtn" onclick="showTomorrowPlan()">📅 查看明日计划</button>`;
+            }
+        } else {
+            // 用户B在无计划时不应显示监督板块（但B的独立计划板块仍显示）
+            if (isUserA) {
+                container.innerHTML = header + `<div class="no-plan-tip">📅 学习计划将从4月20日正式开始，敬请期待！</div>`;
+                return;
+            }
+        }
+        
+        // 用户B独立计划板块（始终显示）
+        if (!isUserA) {
+            const priorityOptions = `<option value="🔴">🔴 急事</option><option value="🟠">🟠 要事</option><option value="🔵">🔵 一般</option><option value="🟢">🟢 轻松</option>`;
+            const typeOptions = `<option value="生活">🏠 生活</option><option value="娱乐">🎬 娱乐</option><option value="学习">📚 学习</option>`;
+            const renderPlanList = (type, title) => {
+                const tasks = bPlans[type];
+                let listHtml = `<div class="plan-block"><div class="plan-block-title">${title}</div><div class="task-list-b">`;
+                if (tasks.length === 0) listHtml += `<div style="padding:12px; text-align:center; color:#8ba5c0;">暂无任务</div>`;
+                else {
+                    tasks.forEach(task => {
+                        listHtml += `
+                            <div class="task-item-b">
+                                <input type="checkbox" class="task-check" ${task.completed ? 'checked' : ''} onclick="toggleBPlanComplete('${type}', ${task.id})">
+                                <span class="task-content-b" style="${task.completed ? 'text-decoration:line-through' : ''}">${task.content}</span>
+                                <span class="task-type-badge">${task.type}</span>
+                                <span class="task-priority-badge">${task.priority}</span>
+                                <button class="task-delete" onclick="deleteBPlan('${type}', ${task.id})">🗑️</button>
+                            </div>
+                        `;
+                    });
+                }
+                listHtml += `</div><div class="add-bar"><input type="text" id="input_${type}" placeholder="新任务..."><select id="priority_${type}">${priorityOptions}</select><select id="type_${type}">${typeOptions}</select><button class="btn-sm" onclick="addBPlanFromUI('${type}')">+</button></div></div>`;
+                return listHtml;
+            };
+            bPlansHtml = `
+                ${renderPlanList('daily', '📆 本日计划')}
+                ${renderPlanList('tomorrow', '📅 明日计划')}
+                ${renderPlanList('weekly', '📅 本周计划')}
+                ${renderPlanList('monthly', '🗓️ 本月计划')}
+            `;
+        }
+        
+        // 反馈区（仅用户A显示上传，用户B查看图片）
+        if (isUserA) {
+            feedbackHtml = `
+                <div class="feedback-area">
+                    <div class="feedback-title">📎 学习反馈区</div>
+                    <div class="upload-area">
+                        <label class="upload-btn">📸 拍照/上传图片
+                            <input type="file" id="uploadInput" accept="image/*" capture="environment" style="display:none;">
+                        </label>
+                        <button id="scanConvertBtn" class="upload-btn">✨ 转为扫描件</button>
+                    </div>
+                    <div id="imagePreviewList" class="image-preview"></div>
+                </div>
+            `;
+        } else if (uploadedImages.length > 0) {
+            feedbackHtml = `
+                <div class="feedback-area">
+                    <div class="feedback-title">📎 学习反馈区（用户A上传）</div>
+                    <div id="imagePreviewListB" class="image-preview"></div>
+                </div>
+            `;
+        }
+        
+        container.innerHTML = header + tasksHtml + previewBtnHtml + reminderHtml + bPlansHtml + feedbackHtml;
+        
+        // 绑定上传事件
+        if (isUserA) {
+            const fileInput = document.getElementById('uploadInput');
+            if (fileInput) {
+                fileInput.onchange = (e) => handleImageUpload(e);
+                const uploadLabel = document.querySelector('.upload-btn');
+                if (uploadLabel) uploadLabel.onclick = () => fileInput.click();
+            }
+            const scanBtn = document.getElementById('scanConvertBtn');
+            if (scanBtn) scanBtn.onclick = applyScanEffect;
+            const previewContainer = document.getElementById('imagePreviewList');
+            if (previewContainer) {
+                previewContainer.innerHTML = '';
+                for (let img of uploadedImages) {
+                    const displaySrc = img.scanned || img.original;
+                    const div = document.createElement('div');
+                    div.className = 'preview-item';
+                    div.innerHTML = `<img src="${displaySrc}" alt="反馈图"><span class="delete-img" data-id="${img.id}">✕</span>`;
+                    previewContainer.appendChild(div);
+                }
+                document.querySelectorAll('.delete-img').forEach(el => {
+                    el.addEventListener('click', (e) => {
+                        const id = parseFloat(el.dataset.id);
+                        uploadedImages = uploadedImages.filter(i => i.id !== id);
+                        saveImagesToLocal();
+                        renderCurrentDay();
+                    });
+                });
+            }
+        } else {
+            const containerB = document.getElementById('imagePreviewListB');
+            if (containerB && uploadedImages.length > 0) {
+                containerB.innerHTML = '';
+                for (let img of uploadedImages) {
+                    const displaySrc = img.scanned || img.original;
+                    const div = document.createElement('div');
+                    div.className = 'preview-item';
+                    div.innerHTML = `<img src="${displaySrc}" alt="反馈图">`;
+                    containerB.appendChild(div);
+                }
+            }
+        }
+    }
+    
+    // 用户B独立计划操作
+    window.addBPlanFromUI = function(type) {
+        const input = document.getElementById(`input_${type}`);
+        const content = input.value.trim();
+        if (!content) return;
+        const priority = document.getElementById(`priority_${type}`).value;
+        const taskType = document.getElementById(`type_${type}`).value;
+        bPlans[type].push({ id: Date.now(), content: content, priority: priority, type: taskType, completed: false });
+        saveProgress();
+        renderCurrentDay();
+        input.value = '';
+    };
+    window.toggleBPlanComplete = function(type, taskId) {
+        const task = bPlans[type].find(t => t.id === taskId);
+        if (task) task.completed = !task.completed;
+        saveProgress();
+        renderCurrentDay();
+    };
+    window.deleteBPlan = function(type, taskId) {
+        bPlans[type] = bPlans[type].filter(t => t.id !== taskId);
+        saveProgress();
+        renderCurrentDay();
+    };
+    
+    function showTomorrowPlan() {
+        const planIndex = getPlanIndexForToday();
+        if (planIndex === -1 || planIndex + 1 >= daysPlan.length) {
+            alert("明日暂无计划");
+            return;
+        }
+        const plan = daysPlan[planIndex + 1];
+        const modal = document.getElementById('tomorrowModal');
+        const container = document.getElementById('tomorrowTasksList');
+        container.innerHTML = `<div style="margin-bottom: 8px;"><strong>${plan.date} ${plan.weekday}</strong></div>`;
+        plan.tasks.forEach(task => {
+            const div = document.createElement('div');
+            div.className = 'modal-task-item';
+            div.innerHTML = `<span>📖 ${task.name} · ${task.subject}</span><br><span style="font-size:0.7rem; color:#6c8eae;">${task.desc}</span>`;
+            container.appendChild(div);
+        });
+        modal.classList.add('active');
+    }
+    function closeTomorrowModal() {
+        document.getElementById('tomorrowModal').classList.remove('active');
+    }
+    
+    function switchUser(user) {
+        currentUser = user;
+        document.querySelectorAll('.user-tab').forEach(tab => {
+            if (tab.dataset.user === user) tab.classList.add('active');
+            else tab.classList.remove('active');
+        });
+        renderCurrentDay();
+    }
+    
+    function bindUserTabs() {
+        const tabs = document.querySelectorAll('.user-tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const user = tab.dataset.user;
+                if (user === 'A' || user === 'B') switchUser(user);
+            });
+        });
+    }
+    
+    function init() {
+        loadProgress();
+        loadStoredImages();
+        bindUserTabs();
+        renderCurrentDay();
+        const modal = document.getElementById('tomorrowModal');
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+        setInterval(() => {
+            const newIdx = getPlanIndexForToday();
+            if (newIdx !== window._lastPlanIdx) {
+                window._lastPlanIdx = newIdx;
+                renderCurrentDay();
+            }
+        }, 60000);
+        window._lastPlanIdx = getPlanIndexForToday();
+    }
+    window.startStudy = startStudy;
+    window.pauseStudy = pauseStudy;
+    window.endStudy = endStudy;
+    window.completeTask = completeTask;
+    window.showTomorrowPlan = showTomorrowPlan;
+    window.closeTomorrowModal = closeTomorrowModal;
+    init();
+</script>
+</body>
+</html>
